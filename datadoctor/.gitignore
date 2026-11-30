@@ -1,0 +1,23 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Secrets
+.env
+.env.*
+
+# Local files
+.DS_Store
+.vscode/
+.idea/
+
+# Generated/private data
+uploads/
+outputs/
+*.db
+*.sqlite3
+
+# Vercel
+.vercel/

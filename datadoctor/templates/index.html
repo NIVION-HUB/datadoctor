@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DataDoctor: clean a messy CSV</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="top">
+    <span class="mark" aria-hidden="true"></span>
+    <span class="brand">DataDoctor</span>
+  </header>
+
+  <main>
+    <section class="intro">
+      <h1>Find what's wrong with your CSV, then fix it.</h1>
+      <p>Upload a file, review the problems we find, choose what to clean and download the result. Your file is processed in memory and never stored.</p>
+    </section>
+
+    <section id="upload" class="panel">
+      <label id="drop" class="drop" for="file-input">
+        <strong>Choose a CSV file</strong>
+        <span>or drop it here. Up to {{ max_mb }} MB.</span>
+        <input id="file-input" type="file" accept=".csv,text/csv">
+      </label>
+      <p id="error" class="error" role="alert" hidden></p>
+      <p id="loading" class="muted" hidden>Reading your file…</p>
+    </section>
+
+    <section id="inspect" class="panel" hidden>
+      <div class="panel-head">
+        <h2 id="file-name">Findings</h2>
+        <button id="reset" class="link" type="button">Choose another file</button>
+      </div>
+
+      <dl class="stats" id="stats"></dl>
+
+      <h3>Column health</h3>
+      <p class="muted small">The red part of each bar is the share of rows with an empty value.</p>
+      <div class="scroll"><table id="columns" class="grid health"></table></div>
+
+      <h3>First rows</h3>
+      <div class="scroll"><table id="preview" class="grid"></table></div>
+
+      <h3>Choose what to clean</h3>
+      <form id="options" class="options">
+        <label class="check"><input type="checkbox" name="remove_duplicates" checked>
+          <span>Remove duplicate rows<small id="opt-dupes"></small></span></label>
+        <label class="check"><input type="checkbox" name="standardize_headers">
+          <span>Standardize column names<small>Lowercase, with underscores instead of spaces and symbols.</small></span></label>
+        <label class="select">
+          <span>Empty values</span>
+          <select name="missing">
+            <option value="keep">Leave them empty</option>
+            <option value="drop_rows">Remove rows that have any empty value</option>
+            <option value="fill_median">Fill numbers with the median, text with "Unknown"</option>
+            <option value="fill_mean">Fill numbers with the average, text with "Unknown"</option>
+          </select>
+        </label>
+        <p class="muted small">Extra spaces around values are always trimmed.</p>
+        <p id="clean-error" class="error" role="alert" hidden></p>
+        <button id="clean-btn" class="primary" type="submit">Clean file</button>
+      </form>
+    </section>
+
+    <section id="result" class="panel done" hidden>
+      <h2>Your cleaned file is ready</h2>
+      <ul id="report" class="report"></ul>
+      <div class="scroll"><table id="result-preview" class="grid"></table></div>
+      <div class="actions">
+        <button id="download" class="primary" type="button">Download cleaned CSV</button>
+        <button id="adjust" class="link" type="button">Change settings</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
